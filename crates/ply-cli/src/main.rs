@@ -1,3 +1,9 @@
+#![expect(
+    clippy::print_stdout,
+    clippy::print_stderr,
+    reason = "the CLI writes results and diagnostics to the terminal"
+)]
+
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -208,7 +214,7 @@ fn cmd_ack(root: &Path) -> Result<ExitCode> {
     if let Some(dir) = lock_path.parent() {
         fs::create_dir_all(dir)?;
     }
-    fs::write(&lock_path, lock.render())?;
+    fs::write(&lock_path, lock.render()?)?;
     println!(
         "updated {} ({} binding docs, {} anchors locked)",
         lock_path.display(),

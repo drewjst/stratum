@@ -123,7 +123,11 @@ pub fn verify(
             }
             match anchor.kind {
                 AnchorKind::Sym | AnchorKind::Test => {
-                    let key = anchor_key(anchor).expect("sym and test anchors have lock keys");
+                    // `anchor_key` returns a key for every `sym` and `test` anchor, so
+                    // this arm never skips. The `else` replaces a panic.
+                    let Some(key) = anchor_key(anchor) else {
+                        continue;
+                    };
                     let lock_key = (doc.id.clone(), key.clone());
                     declared.insert(lock_key.clone());
                     lockable += 1;

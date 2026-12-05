@@ -4,8 +4,12 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+rust-version.workspace = true
 description = "Cross-repo federated doc contracts, ply-manifest.json export, ply.lock pinning, and --can-i-deploy blast-radius verification."
 
 [dependencies]
 serde.workspace = true
 ply-core.workspace = true
+
+[lints]
+workspace = true

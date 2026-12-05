@@ -1,0 +1,38 @@
+# Run on pull requests: licenses, bans, sources. Advisories run on a schedule
+# (.github/workflows/audit.yml) because a new advisory fails the check without
+# any change to this repository.
+
+[graph]
+all-features = true
+
+[licenses]
+confidence-threshold = 0.9
+# Licenses present in the dependency graph on 2026-12-05.
+allow = [
+    "Apache-2.0",
+    "BSL-1.0",
+    "MIT",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+# AGPL-3.0-only is allowed for this workspace's own crates only. A third-party
+# dependency under AGPL fails the check.
+exceptions = [
+    { allow = ["AGPL-3.0-only"], crate = "ply-core" },
+    { allow = ["AGPL-3.0-only"], crate = "ply-ast" },
+    { allow = ["AGPL-3.0-only"], crate = "ply-federation" },
+    { allow = ["AGPL-3.0-only"], crate = "ply-mcp" },
+    { allow = ["AGPL-3.0-only"], crate = "ply-lsp" },
+    { allow = ["AGPL-3.0-only"], crate = "ply-docs" },
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

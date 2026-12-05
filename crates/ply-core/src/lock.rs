@@ -68,25 +68,33 @@ enum Line {
 }
 
 impl Lock {
-    pub fn render(&self) -> String {
+    /// Renders the lock as one JSON record per line.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if a record fails to serialize. The records hold only
+    /// strings and integers, so this is not expected in practice, but the caller
+    /// must not write a partial lock if it happens.
+    pub fn render(&self) -> Result<String, serde_json::Error> {
         let mut out = String::new();
-        let mut push = |line: &Line| {
-            out.push_str(&serde_json::to_string(line).expect("lock records serialize"));
+        let mut push = |line: &Line| -> Result<(), serde_json::Error> {
+            out.push_str(&serde_json::to_string(line)?);
             out.push('\n');
+            Ok(())
         };
         push(&Line::Header {
             ply_lock: LOCK_VERSION,
-        });
+        })?;
         for (doc, text) in &self.docs {
             push(&Line::Doc {
                 doc: doc.clone(),
                 text: text.clone(),
-            });
+            })?;
         }
         for record in self.binds.values() {
-            push(&Line::Bind(record.clone()));
+            push(&Line::Bind(record.clone()))?;
         }
-        out
+        Ok(out)
     }
 }
 
@@ -329,7 +337,7 @@ mod tests {
                 bind("inv/a", "test:rejects_dupes", "s2", "b2"),
             ],
         );
-        let rendered = original.render();
+        let rendered = original.render().unwrap();
         assert_eq!(parse_lock(&rendered).unwrap(), LockState::Loaded(original));
     }
 
@@ -344,7 +352,8 @@ mod tests {
                 bind("inv/a", "sym:charge", "s", "b"),
             ],
         )
-        .render();
+        .render()
+        .unwrap();
         let lines: Vec<&str> = rendered.lines().collect();
         assert_eq!(lines.len(), 5);
         assert_eq!(lines[0], r#"{"ply_lock":2}"#);

@@ -1,0 +1,5 @@
+# CI reads `channel` from this file. Keep `rust-version` in Cargo.toml in step;
+# scripts/check.sh fails if they differ.
+[toolchain]
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]
